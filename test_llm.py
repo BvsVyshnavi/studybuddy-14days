@@ -1,28 +1,22 @@
-
-
 from studybuddy.llm import get_llm
 
-question = "Explain AI using a cricket example."
+llm = get_llm()
 
-# Temperature 0
-llm = get_llm(temperature=0)
+prompts = [
+    "You are a patient teacher for absolute beginners.",
+    "You are a strict examiner. Give a formal answer.",
+    "You are a friendly teacher who explains using cricket examples."
+]
 
-reply = llm.invoke([
-    ("system", "You are a friendly cricket expert."),
-    ("human", question)
-])
+question = "What is an AI Agent?"
 
-print("\nTEMPERATURE 0:")
-print(reply.content)
+for prompt in prompts:
+    print("\nSYSTEM PROMPT:", prompt)
 
+    response = llm.invoke([
+        ("system", prompt),
+        ("human", question)
+    ])
 
-# Temperature 1
-llm = get_llm(temperature=1)
-
-reply = llm.invoke([
-    ("system", "You are a friendly cricket expert."),
-    ("human", question)
-])
-
-print("\nTEMPERATURE 1:")
-print(reply.content)
+    print("AI RESPONSE:", response.content)
+    print("-" * 40)
