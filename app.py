@@ -1,7 +1,7 @@
 
 import streamlit as st
 from studybuddy.llm import get_llm
-from studybuddy.chains import study_chain, make_flashcards
+from studybuddy.chains import study_chain, make_flashcards, summarise_chain
 
 st.set_page_config(page_title="StudyBuddy", page_icon="📚")
 
@@ -67,3 +67,24 @@ if prompt := st.chat_input("Ask me anything you are studying"):
     )
 
     st.chat_message("assistant").write(reply)
+from pathlib import Path
+
+
+# Document summarisation
+if st.sidebar.button("Summarise My Notes"):
+    from studybuddy.loaders import load_all
+
+    with st.spinner("Loading and summarising your notes..."):
+        documents = load_all("data")
+
+        if documents:
+            text = "\n\n".join(
+                doc.page_content for doc in documents
+            )
+
+            summary = summarise_chain.invoke({"text": text[:12000]})
+
+            st.subheader("?? Your Notes Summary")
+            st.write(summary)
+        else:
+            st.warning("No PDF or text documents found in data folder.")

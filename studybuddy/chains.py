@@ -48,3 +48,13 @@ def make_quiz(topic):
             raise ValueError("Invalid correct answer index.")
 
     return result
+from langchain_core.prompts import ChatPromptTemplate
+from langchain_core.output_parsers import StrOutputParser
+from studybuddy.llm import get_llm
+
+summarise_prompt = ChatPromptTemplate.from_template(
+    "Summarise the following study notes for a beginner "
+    "in simple language with 5 important bullet points:\n\n{text}"
+)
+
+summarise_chain = summarise_prompt | get_llm() | StrOutputParser()
