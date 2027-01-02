@@ -1,0 +1,154 @@
+{
+  "name": "StudyBuddy - Day 12 AI Workflow",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "8bc672e8-5b36-4870-bb53-8077f965afb1",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "url": "https://en.wikipedia.org/api/rest_v1/page/summary/Artificial_intelligence",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "14f756ab-f082-4c48-8ecf-bc100956a64e",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a975f8a1-23e7-46a0-9542-fe3aecf011ca",
+              "name": "title",
+              "value": "={{ $json.title\n}}",
+              "type": "string"
+            },
+            {
+              "id": "6368864b-0788-46ba-a523-c49686ff5148",
+              "name": "extract",
+              "value": "={{ $json.extract }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        448,
+        0
+      ],
+      "id": "276cc8d2-bd78-48b7-9ec4-1fba38e342ec",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are StudyBuddy, an AI study assistant.\n\nRead the following Wikipedia content:\n\nTitle: {{ $json.title }}\n\nContent: {{ $json.extract }}\n\nCreate exactly 3 simple and easy-to-understand bullet points for students.",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        672,
+        0
+      ],
+      "id": "7c122e7c-bbff-4cd8-b265-bd0c004c7c0f",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-120b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        608,
+        208
+      ],
+      "id": "d5edd92b-2c4c-4e24-9d0b-f72045cceec8",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "qvoOpRfSb2kMmgKY",
+          "name": "Groq account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "953d96f4-d5c3-432c-9131-f4a99ddcbfb7",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "368ab0149cff807e34ade655f30be873ea5dc4cf109b5c2c23d5c834a15032da"
+  },
+  "nodeGroups": [],
+  "id": "lUUC0jAe1weipJuE",
+  "tags": []
+}
